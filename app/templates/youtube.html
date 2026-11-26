@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}YouTube · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h1>YouTube account</h1>
+  {% if account %}
+    <p>Connected channel: <strong>{{ account.channel_title or account.channel_id }}</strong></p>
+    <p class="muted">Connected on {{ account.connected_at|localtime }}. Access tokens are stored encrypted and used only to upload your scheduled videos.</p>
+    <form method="post" action="{{ url_for('youtube_account.disconnect') }}" data-confirm="Disconnect YouTube? Scheduled posts will be paused.">
+      {{ csrf() }}<button class="btn btn-danger">Disconnect</button></form>
+  {% else %}
+    <p>Connect your channel through Google's official sign-in so videos can be published for you automatically.</p>
+    <ul>
+      <li>Permission to upload videos to your channel</li>
+      <li>Permission to read your channel name</li>
+    </ul>
+    {% if configured %}
+      <a class="btn btn-primary" href="{{ url_for('youtube_account.connect') }}">Connect YouTube</a>
+    {% else %}
+      <div class="flash flash-error">Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server environment.</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
