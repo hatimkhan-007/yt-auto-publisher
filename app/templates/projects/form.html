@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if project else 'New' }} project · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h1>{{ 'Edit project' if project else 'New project' }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Project name <input name="name" maxlength="120" value="{{ form.get('name', '') }}" required></label>
+    <label>Product title (used as the default YouTube title)
+      <input name="product_title" maxlength="100" value="{{ form.get('product_title', '') }}" required></label>
+    <label>Description <textarea name="description" rows="5" maxlength="5000">{{ form.get('description', '') }}</textarea></label>
+    <label>Tags <input name="tags" value="{{ form.get('tags', '') }}" placeholder="shoes, running, sale">
+      <small class="muted">Separate tags with commas.</small></label>
+    {% if not project %}
+    <fieldset>
+      <legend>Product images (optional)</legend>
+      <label>Images from one angle <input type="file" name="images" accept=".jpg,.jpeg,.png,.webp" multiple></label>
+      <label>Angle label <input name="angle" maxlength="60" placeholder="e.g. Front, Side, Back"></label>
+    </fieldset>
+    {% endif %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save project</button>
+      <a class="btn" href="{{ url_for('projects.detail', project_id=project.id) if project else url_for('projects.list_projects') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
