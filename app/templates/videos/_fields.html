@@ -1,0 +1,21 @@
+<label>Project (optional)
+  <select name="project_id">
+    <option value="">None</option>
+    {% for project in projects %}
+    <option value="{{ project.id }}" {{ 'selected' if form.get('project_id') == project.id }}>{{ project.name }}</option>
+    {% endfor %}
+  </select>
+  <small class="muted">Leave title, description or tags empty to use the project's details.</small>
+</label>
+<label>Title <input name="title" maxlength="100" value="{{ form.get('title', '') }}"></label>
+<label>Description <textarea name="description" rows="5" maxlength="5000">{{ form.get('description', '') }}</textarea></label>
+<label>Tags <input name="tags" value="{{ form.get('tags', '') }}" placeholder="comma, separated, tags"></label>
+<label>Visibility on YouTube
+  <select name="privacy_status">
+    {% for option in ('private', 'unlisted', 'public') %}
+    <option value="{{ option }}" {{ 'selected' if form.get('privacy_status') == option }}>{{ option|capitalize }}</option>
+    {% endfor %}
+  </select>
+</label>
+<label>Thumbnail (optional, JPG or PNG, max 2 MB)
+  <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png"></label>
