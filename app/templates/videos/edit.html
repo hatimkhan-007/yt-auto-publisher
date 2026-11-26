@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit video · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h1>Edit video details</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include "videos/_fields.html" %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn" href="{{ url_for('videos.detail', video_id=video.id) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
