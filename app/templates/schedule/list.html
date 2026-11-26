@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, post_actions %}
+{% block title %}Schedule · Product Video Scheduler{% endblock %}
+{% block content %}
+<div {% if posts|selectattr('status', 'equalto', 'pending')|list %}data-autorefresh="15"{% endif %}>
+  <div class="page-head"><h1>Publishing schedule</h1></div>
+  <div class="filters">
+    <a class="chip {{ 'active' if not status }}" href="{{ url_for('schedule.list_posts') }}">All</a>
+    {% for value, label in PostStatus.LABELS.items() %}
+    <a class="chip {{ 'active' if status == value }}" href="{{ url_for('schedule.list_posts', status=value) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if posts %}
+  <table>
+    <thead><tr><th>Video</th><th>Publish time</th><th>Status</th><th>Details</th><th></th></tr></thead>
+    <tbody>
+    {% for post in posts %}
+      <tr>
+        <td><a href="{{ url_for('videos.detail', video_id=post.video_id) }}">{{ post.video.title }}</a></td>
+        <td>{{ post.scheduled_at|localtime }}</td>
+        <td>{{ badge(post.status) }}</td>
+        <td>
+          {% if post.youtube_url %}<a href="{{ post.youtube_url }}" target="_blank" rel="noopener">{{ post.youtube_url }}</a>{% endif %}
+          {% if post.error_message %}<span class="error-text">{{ post.error_message }}</span>{% endif %}
+          {% if post.attempts %}<div class="muted">Attempts: {{ post.attempts }}</div>{% endif %}
+        </td>
+        <td>{{ post_actions(post) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="card center"><p>No posts found.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
