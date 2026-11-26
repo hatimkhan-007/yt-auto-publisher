@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Videos · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Video library</h1>
+  <a class="btn btn-primary" href="{{ url_for('videos.upload') }}">Upload video</a>
+</div>
+{% if videos %}
+<table>
+  <thead><tr><th>Title</th><th>Project</th><th>Size</th><th>Visibility</th><th>Schedule</th></tr></thead>
+  <tbody>
+  {% for video in videos %}
+    <tr>
+      <td><a href="{{ url_for('videos.detail', video_id=video.id) }}">{{ video.title }}</a></td>
+      <td>{{ video.project.name if video.project else '—' }}</td>
+      <td>{{ video.size_bytes|filesize }}</td>
+      <td>{{ video.privacy_status|capitalize }}</td>
+      <td>{% if video.posts %}{{ badge(video.posts[0].status) }} {{ video.posts[0].scheduled_at|localtime }}{% else %}<span class="muted">Not scheduled</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card center"><p>No videos yet. Generate a video with any external tool and upload it here.</p></div>
+{% endif %}
+{% endblock %}
