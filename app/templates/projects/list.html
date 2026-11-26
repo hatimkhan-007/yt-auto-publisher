@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Projects · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Projects</h1>
+  <a class="btn btn-primary" href="{{ url_for('projects.create') }}">New project</a>
+</div>
+{% if projects %}
+<div class="grid">
+  {% for project in projects %}
+  <a class="card project-card" href="{{ url_for('projects.detail', project_id=project.id) }}">
+    {% if project.images %}
+      <img src="{{ url_for('media.serve', key=project.images[0].storage_key) }}" alt="{{ project.name }}">
+    {% else %}<div class="placeholder">No images yet</div>{% endif %}
+    <h3>{{ project.name }}</h3>
+    <p class="muted">{{ project.product_title }}</p>
+    <small class="muted">{{ project.images|length }} image(s) · {{ project.videos|length }} video(s)</small>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card center"><p>You have no projects yet. Create one to store product details and images.</p></div>
+{% endif %}
+{% endblock %}
