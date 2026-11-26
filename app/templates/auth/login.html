@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Log in</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <label class="check"><input type="checkbox" name="remember"> Keep me logged in</label>
+    <button class="btn btn-primary" type="submit">Log in</button>
+  </form>
+  <p class="muted">No account yet? <a href="{{ url_for('auth.register') }}">Register</a></p>
+</div>
+{% endblock %}
