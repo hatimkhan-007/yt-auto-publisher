@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, post_actions %}
+{% block title %}Dashboard · Product Video Scheduler{% endblock %}
+{% block content %}
+<div {% if stats.pending %}data-autorefresh="15"{% endif %}>
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <a class="btn btn-primary" href="{{ url_for('videos.upload') }}">Upload video</a>
+  </div>
+
+  {% if not current_user.youtube_account %}
+  <div class="flash flash-info">No YouTube channel connected yet.
+    <a href="{{ url_for('youtube_account.status') }}">Connect your account</a> to start publishing.</div>
+  {% endif %}
+
+  <div class="stats">
+    <a class="stat" href="{{ url_for('schedule.list_posts', status='scheduled') }}"><span>{{ stats.scheduled }}</span>Scheduled</a>
+    <a class="stat" href="{{ url_for('schedule.list_posts', status='pending') }}"><span>{{ stats.pending }}</span>Pending</a>
+    <a class="stat stat-ok" href="{{ url_for('schedule.list_posts', status='published') }}"><span>{{ stats.published }}</span>Published</a>
+    <a class="stat stat-bad" href="{{ url_for('schedule.list_posts', status='failed') }}"><span>{{ stats.failed }}</span>Failed</a>
+  </div>
+  <p class="muted">{{ project_count }} project(s) · {{ video_count }} video(s) in your library · times shown in {{ current_user.timezone }}</p>
+
+  {% macro table(posts, empty, time_label, time_field) %}
+  {% if posts %}
+  <table>
+    <thead><tr><th>Video</th><th>{{ time_label }}</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for post in posts %}
+      <tr>
+        <td><a href="{{ url_for('videos.detail', video_id=post.video_id) }}">{{ post.video.title }}</a>
+          {% if post.error_message %}<div class="error-text">{{ post.error_message }}</div>{% endif %}</td>
+        <td>{{ (post.published_at if time_field == 'published' else post.scheduled_at)|localtime }}</td>
+        <td>{{ badge(post.status) }}</td>
+        <td>{{ post_actions(post) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{{ empty }}</p>{% endif %}
+  {% endmacro %}
+
+  {% if in_progress %}
+  <section class="card"><h2>Uploading to YouTube now</h2>{{ table(in_progress, '', 'Started', 'scheduled') }}</section>
+  {% endif %}
+  <section class="card"><h2>Upcoming publications</h2>{{ table(upcoming, 'Nothing scheduled. Open a video and pick a date and time.', 'Publishes at', 'scheduled') }}</section>
+  <section class="card"><h2>Recently published</h2>{{ table(published, 'No videos published yet.', 'Published', 'published') }}</section>
+  {% if failed %}<section class="card"><h2>Failed uploads</h2>{{ table(failed, '', 'Was due', 'scheduled') }}</section>{% endif %}
+</div>
+{% endblock %}
