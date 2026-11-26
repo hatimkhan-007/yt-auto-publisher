@@ -1,0 +1,18 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(status) %}
+<span class="badge badge-{{ status }}">{{ PostStatus.LABELS.get(status, status) }}</span>
+{% endmacro %}
+
+{% macro post_actions(post) %}
+<div class="actions">
+  {% if post.youtube_url %}<a class="btn btn-small" href="{{ post.youtube_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}
+  {% if post.status == PostStatus.FAILED %}
+  <form method="post" action="{{ url_for('schedule.retry', post_id=post.id) }}" class="inline">{{ csrf() }}<button class="btn btn-small">Retry</button></form>
+  {% endif %}
+  {% if post.is_editable %}<a class="btn btn-small" href="{{ url_for('schedule.edit', post_id=post.id) }}">Edit</a>{% endif %}
+  {% if post.status != PostStatus.PENDING %}
+  <form method="post" action="{{ url_for('schedule.delete', post_id=post.id) }}" class="inline" data-confirm="Remove this scheduled post?">{{ csrf() }}<button class="btn btn-small btn-danger">Delete</button></form>
+  {% endif %}
+</div>
+{% endmacro %}
