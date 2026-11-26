@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload video · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow-wide">
+  <h1>Upload a video</h1>
+  <p class="muted">Generate your promotional video with any external tool, then upload the finished file here.</p>
+  <form method="post" enctype="multipart/form-data" data-upload-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Video file (MP4, MOV, AVI, MKV or WebM)
+      <input type="file" name="video" accept=".mp4,.mov,.avi,.mkv,.webm,video/*" required></label>
+    {% include "videos/_fields.html" %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Upload</button>
+      <a class="btn" href="{{ url_for('videos.library') }}">Cancel</a>
+    </div>
+    <p class="muted hidden" data-upload-note>Uploading… large files can take a while. Please keep this page open.</p>
+  </form>
+</div>
+{% endblock %}
