@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ project.name }} · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ project.name }}</h1>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('videos.upload', project_id=project.id) }}">Upload video</a>
+    <a class="btn" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('projects.delete', project_id=project.id) }}" class="inline" data-confirm="Delete this project and its images? Videos are kept.">
+      {{ csrf() }}<button class="btn btn-danger">Delete</button></form>
+  </div>
+</div>
+
+<section class="card">
+  <h2>{{ project.product_title }}</h2>
+  <p>{{ project.description or 'No description.' }}</p>
+  {% if project.tags %}<p class="muted">Tags: {{ project.tags }}</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Product images</h2>
+  {% if project.images %}
+  <div class="grid grid-small">
+    {% for image in project.images %}
+    <figure class="thumb">
+      <img src="{{ url_for('media.serve', key=image.storage_key) }}" alt="{{ image.angle or image.original_filename }}">
+      <figcaption>{{ image.angle or image.original_filename }}</figcaption>
+      <form method="post" action="{{ url_for('projects.delete_image', project_id=project.id, image_id=image.id) }}" data-confirm="Delete this image?">
+        {{ csrf() }}<button class="btn btn-small btn-danger">Delete</button></form>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">No images uploaded yet.</p>{% endif %}
+
+  <form method="post" action="{{ url_for('projects.upload_images', project_id=project.id) }}" enctype="multipart/form-data" class="row">
+    {{ csrf() }}
+    <input type="file" name="images" accept=".jpg,.jpeg,.png,.webp" multiple required>
+    <input name="angle" maxlength="60" placeholder="Angle label (e.g. Back)">
+    <button class="btn">Add images</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Videos for this product</h2>
+  {% if project.videos %}
+  <ul class="plain">
+    {% for video in project.videos %}
+    <li><a href="{{ url_for('videos.detail', video_id=video.id) }}">{{ video.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No videos yet. Generate one with any external tool, then upload it here.</p>{% endif %}
+</section>
+{% endblock %}
