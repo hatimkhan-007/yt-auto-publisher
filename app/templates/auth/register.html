@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register · Product Video Scheduler{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="timezone" id="timezone" value="UTC">
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus></label>
+    <label>Password <input type="password" name="password" minlength="8" required>
+      <small class="muted">At least 8 characters.</small></label>
+    <label>Confirm password <input type="password" name="confirm_password" minlength="8" required></label>
+    <button class="btn btn-primary" type="submit">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}
