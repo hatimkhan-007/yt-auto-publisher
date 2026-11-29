@@ -2,12 +2,13 @@
 import mimetypes
 import uuid
 
-from flask import (Blueprint, current_app, flash, redirect, render_template, request,
-                   url_for)
+from flask import (Blueprint, current_app, flash, jsonify, redirect, render_template,
+                   request, url_for)
 from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import PostStatus, Project, Video
+from app.services import ai
 from app.services.storage import get_storage
 from app.utils import (extension_of, get_owned_or_404, has_allowed_extension, parse_tags)
 
@@ -77,6 +78,34 @@ def library():
         db.select(Video).filter_by(user_id=current_user.id).order_by(Video.created_at.desc())
     ).all()
     return render_template("videos/list.html", videos=videos)
+
+
+@bp.route("/generate-metadata", methods=["POST"])
+@login_required
+def generate_metadata():
+    """Return AI-suggested title, description and tags as JSON for the video form."""
+    payload = request.get_json(silent=True) or {}
+    project = None
+    raw = str(payload.get("project_id", ""))
+    if raw.isdigit():
+        candidate = db.session.get(Project, int(raw))
+        project = candidate if candidate and candidate.user_id == current_user.id else None
+    filename = str(payload.get("filename", "")).rsplit(".", 1)[0].replace("_", " ").replace("-", " ")
+    context = {
+        "project_name": project.name if project else "",
+        "product_title": project.product_title if project else "",
+        "project_description": project.description if project else "",
+        "project_tags": project.tags if project else "",
+        "filename": filename,
+        "current_title": str(payload.get("title", ""))[:200],
+        "current_description": str(payload.get("description", ""))[:2000],
+    }
+    if not any(context[k].strip() for k in ("product_title", "filename", "current_title")):
+        return jsonify(error="Select a project, choose a video file, or type a draft title first."), 400
+    try:
+        return jsonify(ai.generate_metadata(context))
+    except ai.AIError as exc:
+        return jsonify(error=str(exc)), 502
 
 
 @bp.route("/upload", methods=["GET", "POST"])
