@@ -51,6 +51,14 @@ class Config:
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
     MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024  # YouTube limit
 
+    # AI metadata generation (optional)
+    AI_PROVIDER = os.getenv("AI_PROVIDER", "anthropic")  # "anthropic" or "ollama"
+    OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+    OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY", "")
+    ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+    ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
+
     # Scheduler
     SCHEDULER_ENABLED = _flag("SCHEDULER_ENABLED", "1")
     SCHEDULER_POLL_SECONDS = int(os.getenv("SCHEDULER_POLL_SECONDS", "15"))
