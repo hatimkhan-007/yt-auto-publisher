@@ -7,6 +7,10 @@
   </select>
   <small class="muted">Leave title, description or tags empty to use the project's details.</small>
 </label>
+<div class="actions">
+  <button class="btn" type="button" data-ai-generate data-ai-url="{{ url_for('videos.generate_metadata') }}">&#10024; Generate with AI</button>
+  <small class="muted" data-ai-status></small>
+</div>
 <label>Title <input name="title" maxlength="100" value="{{ form.get('title', '') }}"></label>
 <label>Description <textarea name="description" rows="5" maxlength="5000">{{ form.get('description', '') }}</textarea></label>
 <label>Tags <input name="tags" value="{{ form.get('tags', '') }}" placeholder="comma, separated, tags"></label>
