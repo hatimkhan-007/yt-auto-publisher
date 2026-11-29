@@ -2,9 +2,9 @@
 import logging
 import os
 
-from flask import Flask, render_template
+from flask import Flask, app, render_template
 from flask_login import current_user
-
+from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config import Config
 from app.extensions import csrf, db, login_manager
 from app.models import PostStatus
@@ -14,6 +14,7 @@ from app.utils import utc_to_local
 def create_app(config_object=Config) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_object)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
     logging.basicConfig(level=logging.INFO)
 
     if app.config.get("OAUTHLIB_INSECURE_TRANSPORT"):
